@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mastermind — Online Multiplayer</title>
+    <meta name="description"
+        content="Play Mastermind online with friends. One player sets a secret code, the other cracks it. Real-time multiplayer code-breaking game.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="app">
+        <!-- Ambient background -->
+        <div class="ambient-bg" id="ambientBg"></div>
+
+        <!-- ===== WELCOME SCREEN ===== -->
+        <section id="welcomeScreen" class="screen active">
+            <div class="welcome-card glass-panel">
+                <div class="logo-container">
+                    <div class="logo-orbs">
+                        <span class="orb orb-red"></span>
+                        <span class="orb orb-blue"></span>
+                        <span class="orb orb-green"></span>
+                        <span class="orb orb-yellow"></span>
+                    </div>
+                    <h1>Mastermind</h1>
+                    <p class="tagline">Crack the Code. Outsmart Your Rival.</p>
+                </div>
+
+                <div class="input-group" style="margin-bottom: 24px;">
+                    <label for="playerName">Your Name</label>
+                    <input type="text" id="playerName" placeholder="Enter your name..." maxlength="16"
+                        autocomplete="off">
+                </div>
+
+                <div class="lobby-actions">
+                    <button id="createRoomBtn" class="btn-primary">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="12" y1="8" x2="12" y2="16" />
+                            <line x1="8" y1="12" x2="16" y2="12" />
+                        </svg>
+                        <span>Create Room</span>
+                    </button>
+                    <div class="or-divider"><span>or</span></div>
+                    <div class="join-row">
+                        <input type="text" id="joinCodeInput" placeholder="Room code" maxlength="4" autocomplete="off"
+                            class="code-input">
+                        <button id="joinRoomBtn" class="btn-secondary">
+                            <span>Join</span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4" />
+                                <polyline points="10 17 15 12 10 7" />
+                                <line x1="15" y1="12" x2="3" y2="12" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="error-toast" id="errorToast"></div>
+            </div>
+        </section>
+
+        <!-- ===== CREATE ROOM SCREEN (settings) ===== -->
+        <section id="createScreen" class="screen">
+            <div class="create-card glass-panel">
+                <h2>Create a Room</h2>
+                <p class="hint-text">Choose your game settings</p>
+
+                <div class="settings-row">
+                    <div class="setting">
+                        <label for="roundsSelect">Rounds</label>
+                        <select id="roundsSelect">
+                            <option value="2">2 Rounds</option>
+                            <option value="4" selected>4 Rounds</option>
+                            <option value="6">6 Rounds</option>
+                        </select>
+                    </div>
+                    <div class="setting">
+                        <label for="difficultySelect">Difficulty</label>
+                        <select id="difficultySelect">
+                            <option value="easy">Easy (4 colors)</option>
+                            <option value="normal" selected>Normal (6 colors)</option>
+                            <option value="hard">Hard (8 colors)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button id="confirmCreateBtn" class="btn-primary">
+                    <span>Create &amp; Get Code</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14M12 5l7 7-7 7" />
+                    </svg>
+                </button>
+                <button id="backToWelcomeBtn" class="btn-ghost" style="margin-top:8px;">Back</button>
+            </div>
+        </section>
+
+        <!-- ===== LOBBY / WAITING SCREEN ===== -->
+        <section id="lobbyScreen" class="screen">
+            <div class="lobby-card glass-panel">
+                <div class="waiting-icon">
+                    <div class="pulse-ring"></div>
+                    <span>🎯</span>
+                </div>
+                <h2>Your Room is Ready</h2>
+                <p class="hint-text">Share this code with your opponent:</p>
+
+                <div class="room-code-display" id="roomCodeDisplay">
+                    <span class="room-code-char">A</span>
+                    <span class="room-code-char">B</span>
+                    <span class="room-code-char">C</span>
+                    <span class="room-code-char">D</span>
+                </div>
+
+                <button id="copyCodeBtn" class="btn-ghost copy-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                        <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+                    </svg>
+                    <span>Copy Code</span>
+                </button>
+
+                <div class="lobby-players">
+                    <div class="lobby-player connected">
+                        <div class="lobby-player-avatar">👤</div>
+                        <span class="lobby-player-name" id="lobbyPlayer1">You</span>
+                        <span class="lobby-player-status ready">Connected</span>
+                    </div>
+                    <div class="lobby-player" id="lobbyPlayer2Container">
+                        <div class="lobby-player-avatar">👤</div>
+                        <span class="lobby-player-name" id="lobbyPlayer2">Waiting...</span>
+                        <span class="lobby-player-status" id="lobbyPlayer2Status">
+                            <span class="dot-loader"><span>.</span><span>.</span><span>.</span></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== CODE SETTING SCREEN (Maker) ===== -->
+        <section id="codeSetScreen" class="screen">
+            <div class="game-header">
+                <div class="round-info">
+                    <span id="roundLabel">Round 1 / 4</span>
+                    <span class="role-badge maker-badge" id="roleBadge">🛡️ Code Maker</span>
+                </div>
+                <div class="scoreboard">
+                    <div class="score-cell">
+                        <span class="score-name" id="score1Name">P1</span>
+                        <span class="score-val" id="score1Val">0</span>
+                    </div>
+                    <div class="score-divider">:</div>
+                    <div class="score-cell">
+                        <span class="score-val" id="score2Val">0</span>
+                        <span class="score-name" id="score2Name">P2</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="code-set-card glass-panel">
+                <div class="shield-icon">🛡️</div>
+                <h2>Set your secret code!</h2>
+                <p class="hint-text">Choose 4 colors. Your opponent won't see this.</p>
+
+                <div class="code-slots" id="codeSlots"></div>
+                <div class="color-palette" id="codePalette"></div>
+
+                <div class="code-set-actions">
+                    <button id="clearCodeBtn" class="btn-ghost">Clear</button>
+                    <button id="confirmCodeBtn" class="btn-primary" disabled>
+                        <span>Lock Code</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                            <path d="M7 11V7a5 5 0 0110 0v4" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== WAITING FOR CODE SCREEN (Breaker) ===== -->
+        <section id="waitingForCodeScreen" class="screen">
+            <div class="waiting-card glass-panel">
+                <div class="waiting-icon">
+                    <div class="pulse-ring"></div>
+                    <span>🔐</span>
+                </div>
+                <h2 id="waitingForName">Opponent</h2>
+                <p class="hint-text">is setting the secret code...</p>
+                <div class="dot-loader big-loader"><span>.</span><span>.</span><span>.</span></div>
+            </div>
+        </section>
+
+        <!-- ===== GUESSING SCREEN (shared, but only breaker can interact) ===== -->
+        <section id="guessScreen" class="screen">
+            <div class="game-header">
+                <div class="round-info">
+                    <span id="roundLabel2">Round 1 / 4</span>
+                    <span class="guess-counter" id="guessCounter">Guess 1 / 10</span>
+                </div>
+                <div class="scoreboard">
+                    <div class="score-cell">
+                        <span class="score-name" id="score1Name2">P1</span>
+                        <span class="score-val" id="score1Val2">0</span>
+                    </div>
+                    <div class="score-divider">:</div>
+                    <div class="score-cell">
+                        <span class="score-val" id="score2Val2">0</span>
+                        <span class="score-name" id="score2Name2">P2</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="guess-board-container">
+                <div class="guess-board glass-panel" id="guessBoard"></div>
+
+                <div class="guess-controls" id="guessControls">
+                    <!-- Role label -->
+                    <div class="role-indicator" id="roleIndicator">
+                        <span class="role-badge breaker-badge">🔓 Code Breaker</span>
+                    </div>
+
+                    <!-- Maker: secret code peek -->
+                    <div class="secret-peek" id="secretPeek" style="display: none;">
+                        <span class="reveal-label">Your secret code:</span>
+                        <div class="reveal-pegs" id="secretPeekPegs"></div>
+                    </div>
+
+                    <!-- Breaker: input controls -->
+                    <div id="breakerControls">
+                        <h3>Crack the code!</h3>
+                        <div class="current-guess-slots" id="currentGuessSlots"></div>
+                        <div class="color-palette" id="guessPalette"></div>
+                        <div class="guess-actions">
+                            <button id="clearGuessBtn" class="btn-ghost">Clear</button>
+                            <button id="submitGuessBtn" class="btn-primary" disabled>
+                                <span>Submit Guess</span>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Maker: watching label -->
+                    <div id="makerWatching" style="display: none;">
+                        <p class="watcher-text">Watching guesses come in...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== ROUND RESULT SCREEN ===== -->
+        <section id="roundResultScreen" class="screen">
+            <div class="result-card glass-panel">
+                <div class="result-icon" id="resultIcon">🎉</div>
+                <h2 id="resultTitle">Code Cracked!</h2>
+                <p id="resultSubtitle">Code broken in 5 guesses!</p>
+
+                <div class="secret-reveal">
+                    <span class="reveal-label">The secret code was:</span>
+                    <div class="reveal-pegs" id="revealPegs"></div>
+                </div>
+
+                <div class="score-summary">
+                    <div class="score-summary-cell">
+                        <span class="score-summary-name" id="summary1Name">P1</span>
+                        <span class="score-summary-val" id="summary1Val">0</span>
+                    </div>
+                    <div class="score-summary-divider">—</div>
+                    <div class="score-summary-cell">
+                        <span class="score-summary-val" id="summary2Val">0</span>
+                        <span class="score-summary-name" id="summary2Name">P2</span>
+                    </div>
+                </div>
+
+                <button id="nextRoundBtn" class="btn-primary">
+                    <span>Next Round</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14M12 5l7 7-7 7" />
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ===== GAME OVER SCREEN ===== -->
+        <section id="gameOverScreen" class="screen">
+            <div class="gameover-card glass-panel">
+                <div class="trophy">🏆</div>
+                <h2 id="winnerTitle">You Win!</h2>
+                <p id="winnerSubtitle">Final Score: 12 — 8</p>
+
+                <div class="final-scores">
+                    <div class="final-score-bar">
+                        <span class="final-bar-name" id="final1Name">P1</span>
+                        <div class="final-bar-track">
+                            <div class="final-bar-fill" id="final1Bar" style="width: 0%"></div>
+                        </div>
+                        <span class="final-bar-val" id="final1Val">0</span>
+                    </div>
+                    <div class="final-score-bar">
+                        <span class="final-bar-name" id="final2Name">P2</span>
+                        <div class="final-bar-track">
+                            <div class="final-bar-fill final-bar-fill-alt" id="final2Bar" style="width: 0%"></div>
+                        </div>
+                        <span class="final-bar-val" id="final2Val">0</span>
+                    </div>
+                </div>
+
+                <button id="playAgainBtn" class="btn-primary">
+                    <span>Play Again</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="1 4 1 10 7 10" />
+                        <path d="M3.51 15a9 9 0 102.13-9.36L1 10" />
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ===== DISCONNECTED OVERLAY ===== -->
+        <div class="disconnect-overlay" id="disconnectOverlay">
+            <div class="disconnect-card glass-panel">
+                <div class="disconnect-icon">💔</div>
+                <h2 id="disconnectTitle">Opponent Disconnected</h2>
+                <p id="disconnectMsg">Your opponent has left the game.</p>
+                <button id="disconnectBackBtn" class="btn-primary">
+                    <span>Back to Menu</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+
+</html>
